@@ -142,7 +142,8 @@ final class TtyManager implements WiredHeadsetManager.Listener {
         PendingIntent pi = PendingIntent.getActivity(mContext, 0, intent, 0);
 
         notification.setLatestEventInfo(mContext, titleText, expandedText, pi);
-        mNotificationManager.notify(HEADSET_PLUGIN_NOTIFICATION, notification);
+        Log.v(TtyManager.this, "HEADSET_PLUGIN_NOTIFICATION... notification = " + notification);
+        mNotificationManager.notifyAsUser(null, HEADSET_PLUGIN_NOTIFICATION, notification, UserHandle.ALL);
     }
 
     void cancelHeadSetPlugin() {
