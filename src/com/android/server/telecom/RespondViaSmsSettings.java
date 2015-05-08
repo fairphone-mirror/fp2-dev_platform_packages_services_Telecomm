@@ -26,6 +26,7 @@ import android.preference.Preference;
 import android.preference.PreferenceActivity;
 import android.view.Menu;
 import android.view.MenuItem;
+import android.content.res.Resources;
 
 // TODO: Needed for move to system service: import com.android.internal.R;
 
@@ -130,8 +131,38 @@ public class RespondViaSmsSettings {
                     SharedPreferences prefs = getSharedPreferences(
                             QuickResponseUtils.SHARED_PREFERENCES_NAME, Context.MODE_PRIVATE);
                     SharedPreferences.Editor editor = prefs.edit();
-                    editor.remove(KEY_INSTANT_TEXT_DEFAULT_COMPONENT);
-                    editor.apply();
+                    // editor.remove(KEY_INSTANT_TEXT_DEFAULT_COMPONENT);
+                    // editor.apply();
+                    final Resources res = this.getResources();
+                    // Grab the all the default QuickResponses from our resources.
+                    String defaultResponse1 = res.getString(R.string.respond_via_sms_canned_response_1);
+                    String defaultResponse2 = res.getString(R.string.respond_via_sms_canned_response_2);
+                    String defaultResponse3 = res.getString(R.string.respond_via_sms_canned_response_3);
+                    String defaultResponse4 = res.getString(R.string.respond_via_sms_canned_response_4);
+                    // Write default response back into Telecom SharedPreferences.
+                    editor.putString(QuickResponseUtils.KEY_CANNED_RESPONSE_PREF_1, defaultResponse1);
+                    editor.putString(QuickResponseUtils.KEY_CANNED_RESPONSE_PREF_2, defaultResponse2);
+                    editor.putString(QuickResponseUtils.KEY_CANNED_RESPONSE_PREF_3, defaultResponse3);
+                    editor.putString(QuickResponseUtils.KEY_CANNED_RESPONSE_PREF_4, defaultResponse4);
+                    editor.commit();
+
+                    EditTextPreference pref;
+                    pref = (EditTextPreference) findPreference(
+                            QuickResponseUtils.KEY_CANNED_RESPONSE_PREF_1);
+                    pref.setTitle(defaultResponse1);
+                    pref.setText(defaultResponse1);
+                    pref = (EditTextPreference) findPreference(
+                            QuickResponseUtils.KEY_CANNED_RESPONSE_PREF_2);
+                    pref.setTitle(defaultResponse2);
+                    pref.setText(defaultResponse2);
+                    pref = (EditTextPreference) findPreference(
+                            QuickResponseUtils.KEY_CANNED_RESPONSE_PREF_3);
+                    pref.setTitle(defaultResponse3);
+                    pref.setText(defaultResponse3);
+                    pref = (EditTextPreference) findPreference(
+                            QuickResponseUtils.KEY_CANNED_RESPONSE_PREF_4);
+                    pref.setTitle(defaultResponse4);
+                    pref.setText(defaultResponse4);
 
                     return true;
                 default:
