@@ -189,7 +189,8 @@ class MissedCallNotifier extends CallsManagerListenerBase {
     private void cancelMissedCallNotification() {
         // Reset the number of missed calls to 0.
         mMissedCallCount = 0;
-        mNotificationManager.cancel(MISSED_CALL_NOTIFICATION_ID);
+        //mNotificationManager.cancel(MISSED_CALL_NOTIFICATION_ID);
+        mNotificationManager.cancelAsUser(null, MISSED_CALL_NOTIFICATION_ID, UserHandle.CURRENT);
     }
 
     /**
