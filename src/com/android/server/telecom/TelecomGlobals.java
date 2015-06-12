@@ -21,6 +21,7 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.os.Process;
 import android.os.UserHandle;
 
 /**
@@ -60,12 +61,15 @@ public final class TelecomGlobals {
      */
     private Context mContext;
 
+    private static UserHandle mUserHandle;
+
     private final BroadcastReceiver mUserSwitchedReceiver = new BroadcastReceiver() {
         @Override
         public void onReceive(Context context, Intent intent) {
             int userHandleId = intent.getIntExtra(Intent.EXTRA_USER_HANDLE, 0);
             UserHandle currentUserHandle = new UserHandle(userHandleId);
             mPhoneAccountRegistrar.setCurrentUserHandle(currentUserHandle);
+            mUserHandle = currentUserHandle;
         }
     };
 
@@ -105,5 +109,14 @@ public final class TelecomGlobals {
 
     CallsManager getCallsManager() {
         return mCallsManager;
+    }
+
+    static UserHandle getCurrentUserHandle() {
+        if (mUserHandle == null) {
+            Log.d(TAG, "getCurrentUserHandle, userHandle = null");
+            mUserHandle = Process.myUserHandle();
+        }
+        Log.d(TAG, "getCurrentUserHandle, %s", mUserHandle);
+        return mUserHandle;
     }
 }

@@ -200,7 +200,8 @@ class AsyncRingtonePlayer {
     private Ringtone getRingtone(Uri ringtoneUri) {
         if (ringtoneUri == null) {
             if (TelephonyManager.getDefault().isMultiSimEnabled()) {
-                ringtoneUri = RingtoneManager.getActualRingtoneUriBySubId(mContext, mPhoneId);
+                ringtoneUri = RingtoneManager.getActualRingtoneUriBySubIdAndUserID(mContext,
+                                  mPhoneId, TelecomGlobals.getCurrentUserHandle().hashCode());
                 if (ringtoneUri == null) {
                     return null;
                 }
