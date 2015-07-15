@@ -18,13 +18,18 @@ package com.android.server.telecom;
 
 import android.app.Notification;
 import android.app.NotificationManager;
+import android.content.ContentValues;
 import android.content.Context;
+import android.database.Cursor;
 import android.media.AudioAttributes;
 import android.media.AudioManager;
+import android.media.RingtoneManager;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.SystemVibrator;
 import android.os.Vibrator;
+import android.provider.ContactsContract.Contacts;
+import android.provider.MediaStore;
 import android.provider.Settings;
 import android.telecom.CallState;
 import android.telephony.SubscriptionManager;
@@ -197,7 +202,12 @@ final class Ringer extends CallsManagerListenerBase {
                 } catch (NumberFormatException e) {
                     Log.w(this,"Subid is not a number " + e);
                 }
-                mRingtonePlayer.play(foregroundCall.getRingtone());
+                if (isFileExist(foregroundCall.getRingtone())) {
+                    mRingtonePlayer.play(foregroundCall.getRingtone());
+                } else {
+                    resetDefaultRingtone(foregroundCall.getContactUri());
+                    mRingtonePlayer.play(RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE));
+                }
             } else {
                 Log.v(this, "startRingingOrCallWaiting, skipping because volume is 0");
             }
@@ -223,6 +233,28 @@ final class Ringer extends CallsManagerListenerBase {
                 mCallWaitingPlayer.startTone();
             }
         }
+    }
+
+    private boolean isFileExist(Uri uri) {
+        Cursor c = null;
+        try {
+            c = mContext.getContentResolver().query(uri, new String[] { MediaStore.Audio.Media.TITLE },
+                    null, null, null);
+            return c != null && (c.getCount() > 0);
+        } catch (Exception e) {
+            e.printStackTrace();
+        } finally {
+            if (c != null)
+                c.close();
+        }
+        return false;
+    }
+
+    private void resetDefaultRingtone(Uri uri) {
+        String defaultvalue = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE).toString();
+        ContentValues values = new ContentValues(1);
+        values.put(Contacts.CUSTOM_RINGTONE, defaultvalue);
+        mContext.getContentResolver().update(uri, values, null, null);
     }
 
     private boolean shouldRingForContact(Uri contactUri) {
