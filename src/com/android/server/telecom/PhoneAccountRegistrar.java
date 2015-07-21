@@ -69,6 +69,8 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.CopyOnWriteArrayList;
+import android.telephony.SubscriptionInfo;
+
 
 /**
  * Handles writing and reading PhoneAccountHandle registration entries. This is a simple verbatim
@@ -252,6 +254,11 @@ public final class PhoneAccountRegistrar {
             mState.defaultOutgoing = null;
         } else {
             boolean found = false;
+            List<SubscriptionInfo> mSubInfoList = null;
+
+            if (mSubInfoList == null) {
+                mSubInfoList = mSubscriptionManager.getActiveSubscriptionInfoList();
+            }
             for (PhoneAccount m : mState.accounts) {
                 if (Objects.equals(accountHandle, m.getAccountHandle())) {
                     found = true;
@@ -277,7 +284,19 @@ public final class PhoneAccountRegistrar {
                 // If the account selected is a SIM account, propagate down to the subscription
                 // record.
                 int subId = getSubscriptionIdForPhoneAccount(accountHandle);
-                mSubscriptionManager.setDefaultVoiceSubId(subId);
+                int simSlotIndex =0;
+
+		 if (mSubInfoList != null) {
+                    final int availableSubInfoLength = mSubInfoList.size();
+
+                    for (int i = 0; i < availableSubInfoLength; ++i) {
+                        final SubscriptionInfo sir = mSubInfoList.get(i);
+                        if (sir.getSubscriptionId() == subId) {
+                            simSlotIndex = sir.getSimSlotIndex();
+                        }
+                    }
+                }
+                mSubscriptionManager.setDefaultVoiceSubId(simSlotIndex+1);
             }
 
             mState.defaultOutgoing = accountHandle;
