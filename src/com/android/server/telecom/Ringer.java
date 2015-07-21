@@ -202,12 +202,12 @@ final class Ringer extends CallsManagerListenerBase {
                 } catch (NumberFormatException e) {
                     Log.w(this,"Subid is not a number " + e);
                 }
-                if (isFileExist(foregroundCall.getRingtone())) {
-                    mRingtonePlayer.play(foregroundCall.getRingtone());
-                } else {
-                    resetDefaultRingtone(foregroundCall.getContactUri());
-                    mRingtonePlayer.play(RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE));
+
+                Uri ringtone = foregroundCall.getRingtone();
+                if (ringtone != null && !isFileExist(ringtone)) {
+                    ringtone = null;
                 }
+                mRingtonePlayer.play(ringtone);
             } else {
                 Log.v(this, "startRingingOrCallWaiting, skipping because volume is 0");
             }
@@ -248,13 +248,6 @@ final class Ringer extends CallsManagerListenerBase {
                 c.close();
         }
         return false;
-    }
-
-    private void resetDefaultRingtone(Uri uri) {
-        String defaultvalue = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE).toString();
-        ContentValues values = new ContentValues(1);
-        values.put(Contacts.CUSTOM_RINGTONE, defaultvalue);
-        mContext.getContentResolver().update(uri, values, null, null);
     }
 
     private boolean shouldRingForContact(Uri contactUri) {
