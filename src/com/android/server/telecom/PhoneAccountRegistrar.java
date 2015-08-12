@@ -296,7 +296,7 @@ public final class PhoneAccountRegistrar {
                         }
                     }
                 }
-                mSubscriptionManager.setDefaultVoiceSubId(simSlotIndex+1);
+                mSubscriptionManager.setDefaultVoiceSubId(subId);
             }
 
             mState.defaultOutgoing = accountHandle;
