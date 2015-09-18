@@ -76,11 +76,13 @@ final class TtyManager implements WiredHeadsetManager.Listener {
         Log.v(this, "onWiredHeadsetPluggedInChanged");
         updateCurrentTtyMode();
 
-        if (newIsPluggedIn) {
+	// The code block below triggers the showing of a pervasive notification on headset
+	// connection
+        /*if (newIsPluggedIn) {
             showHeadSetPlugin();
         } else {
             cancelHeadSetPlugin();
-        }
+        }*/
     }
 
     private void updateCurrentTtyMode() {
