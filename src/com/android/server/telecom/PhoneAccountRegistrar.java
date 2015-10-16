@@ -215,11 +215,16 @@ public final class PhoneAccountRegistrar {
     }
 
     PhoneAccountHandle getUserSelectedVoicePhoneAccount() {
-        int voiceSubId = SubscriptionManager.getDefaultVoiceSubId();
+        String defaultId =null;
+        if (mState.defaultOutgoing != null){
+            defaultId = mState.defaultOutgoing.getId();
+        }else{
+            defaultId = String.valueOf(SubscriptionManager.getDefaultVoiceSubId());
+        }
         boolean isVoicePrompt = SubscriptionManager.isVoicePromptEnabled();
         PhoneAccountHandle prefPhoneAccount = null;
 
-        Log.i(this, "getUserSelVoicePhoneAccount, voice subId = " + voiceSubId
+        Log.i(this, "getUserSelVoicePhoneAccount,  defaultId = " + defaultId
                  + " prompt = " + isVoicePrompt);
         if (!isVoicePrompt) {
             for (int i = 0; i < mState.accounts.size(); i++) {
@@ -230,15 +235,9 @@ public final class PhoneAccountRegistrar {
                    Log.i(this, "getUserSelVoicePhoneAccount, emergency account ");
                    return mState.accounts.get(i).getAccountHandle();
                 }
-                int subId = voiceSubId;
-                try {
-                    subId = Integer.parseInt(id);
-                } catch (NumberFormatException e) {
-                    Log.w(this, " NumberFormatException " + e);
-                }
-                Log.i(this, "getUserSelectedVoicePhoneAccount, voice subId = "
-                         + voiceSubId + " subId = " + subId + " mId = " + id);
-                if (subId == voiceSubId) {
+                Log.i(this, "getUserSelectedVoicePhoneAccount, voice defaultId = "
+                         + defaultId  + " mId = " + id);
+                if (defaultId.equals(id)) {
                     prefPhoneAccount = mState.accounts.get(i).getAccountHandle();
                     break;
                 }
