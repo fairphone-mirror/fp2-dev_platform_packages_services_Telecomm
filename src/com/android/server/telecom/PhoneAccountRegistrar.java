@@ -195,11 +195,15 @@ public final class PhoneAccountRegistrar {
      *      if it was set by another user).
      */
     PhoneAccountHandle getUserSelectedOutgoingPhoneAccount() {
-        if (TelephonyManager.getDefault().getPhoneCount() > 1) {
-            return getUserSelectedVoicePhoneAccount();
-        }
+         if (mState.defaultOutgoing == null){
+             return getUserSelectedVoicePhoneAccount();
+         }
+         if (mState.defaultOutgoing != null) {
 
-        if (mState.defaultOutgoing != null) {
+            if ((TelephonyManager.getDefault().getPhoneCount() > 1) &&
+                    !mState.defaultOutgoing.getId().contains("sip")) {
+                return getUserSelectedVoicePhoneAccount();
+            }
             // Return the registered outgoing default iff it still exists (we keep a sticky
             // default to survive account deletion and re-addition)
             for (int i = 0; i < mState.accounts.size(); i++) {
@@ -214,7 +218,7 @@ public final class PhoneAccountRegistrar {
         return null;
     }
 
-    PhoneAccountHandle getUserSelectedVoicePhoneAccount() {
+    /*PhoneAccountHandle getUserSelectedVoicePhoneAccount() {
         String defaultId =null;
         if (mState.defaultOutgoing != null){
             defaultId = mState.defaultOutgoing.getId();
@@ -241,6 +245,42 @@ public final class PhoneAccountRegistrar {
                     prefPhoneAccount = mState.accounts.get(i).getAccountHandle();
                     break;
                 }
+            }
+        }
+
+        return prefPhoneAccount;
+    }*/
+
+    PhoneAccountHandle getUserSelectedVoicePhoneAccount() {
+        int voiceSubId = SubscriptionManager.getDefaultVoiceSubId();
+        boolean isVoicePrompt = SubscriptionManager.isVoicePromptEnabled();
+        PhoneAccountHandle prefPhoneAccount = null;
+
+        Log.i(this, "getUserSelVoicePhoneAccount, voice subId = " + voiceSubId
+                 + " prompt = " + isVoicePrompt);
+        if (!isVoicePrompt) {
+            for (int i = 0; i < mState.accounts.size(); i++) {
+                String id = mState.accounts.get(i).getAccountHandle().getId();
+
+                // emergency account present return it
+                if (id.equals("E")) {
+                   Log.i(this, "getUserSelVoicePhoneAccount, emergency account ");
+                   return mState.accounts.get(i).getAccountHandle();
+                }else if (!id.contains("sip")) {
+                    int subId = voiceSubId;
+                    try {
+                        subId = Integer.parseInt(id);
+                    } catch (NumberFormatException e) {
+                        Log.w(this, " NumberFormatException " + e);
+                    }
+                    Log.i(this, "getUserSelectedVoicePhoneAccount, voice subId = "
+                            + voiceSubId + " subId = " + subId + " mId = " + id);
+                    if (subId == voiceSubId) {
+                            prefPhoneAccount = mState.accounts.get(i).getAccountHandle();
+                            break;
+                    }
+                }
+
             }
         }
 
@@ -322,24 +362,27 @@ public final class PhoneAccountRegistrar {
             }
         } else {
             String id = mState.defaultOutgoing.getId();
+
             // Return from here, only emergency account available
             if (id.equals("E")) {
                 Log.i(this, "setDefaultVoicePhoneAccount, only emergency account present ");
                 return;
             }
-            int subId = SubscriptionManager.getDefaultVoiceSubId();
-            try {
-                subId = Integer.parseInt(mState.defaultOutgoing.getId());
-            } catch (NumberFormatException e) {
-                Log.w(this, " NumberFormatException " + e);
+            if(!id.contains("sip")){
+                int subId = SubscriptionManager.getDefaultVoiceSubId();
+                try {
+                    subId = Integer.parseInt(mState.defaultOutgoing.getId());
+                } catch (NumberFormatException e) {
+                    Log.w(this, " NumberFormatException " + e);
+                }
+                Log.i(this, "set voice default subId as  " + subId + " prmotp = " + voicePrompt);
+                if (SubscriptionManager.getDefaultVoiceSubId() != subId) {
+                    mSubscriptionManager.setDefaultVoiceSubId(subId);
+                }
             }
-            Log.i(this, "set voice default subId as  " + subId + " prmotp = " + voicePrompt);
-            if (SubscriptionManager.getDefaultVoiceSubId() != subId) {
-                mSubscriptionManager.setDefaultVoiceSubId(subId);
-            }
-            if (voicePrompt == true) {
-                SubscriptionManager.setVoicePromptEnabled(false);
-            }
+           if (voicePrompt == true) {
+               SubscriptionManager.setVoicePromptEnabled(false);
+           }
         }
     }
 
