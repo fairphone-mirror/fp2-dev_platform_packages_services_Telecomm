@@ -25,6 +25,7 @@ import android.os.Message;
 import android.os.SystemProperties;
 
 import android.provider.CallLog.Calls;
+import android.provider.Settings;
 import android.telecom.AudioState;
 import android.telecom.CallState;
 import android.telecom.Conference;
@@ -1117,6 +1118,16 @@ public final class CallsManager extends Call.ListenerBase {
      */
     boolean canAddCall() {
         int count = 0;
+
+        /* prevents the ability to launch a dialer instance
+           from an ongoing call on an unprovisioned device. */
+        boolean isDeviceProvisioned = Settings.Global.getInt(mContext.getContentResolver(),
+                Settings.Global.DEVICE_PROVISIONED, 0) != 0;
+        if (!isDeviceProvisioned) {
+            Log.d(TAG, "Device not provisioned, canAddCall is false.");
+            return false;
+        }
+
         for (Call call : mCalls) {
             if (call.isEmergencyCall()) {
                 // We never support add call if one of the calls is an emergency call.
